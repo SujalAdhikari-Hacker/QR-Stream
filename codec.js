@@ -1223,7 +1223,9 @@
       return this._verifyWaiting() || { status: 'round', round: f.round };
     }
     if (f.type === 'block') {
-      if (f.round >= MAX_ROUNDS) return { status: 'bad' };
+      // A forged header must not size a round by its own K.
+      if (f.round >= MAX_ROUNDS || f.K < 1 || f.K > SOLVE_MAX_K ||
+          !f.data || f.data.length < 1 || f.data.length > 4096) return { status: 'bad' };
       var r = this.roundAt(f.round, f.K, f.data.length);
       if (r.complete) return { status: 'block', round: r.index, progress: 1, known: r.K };
       if (r.dec.addSymbol(f.seed, f.data)) this.symbols++;

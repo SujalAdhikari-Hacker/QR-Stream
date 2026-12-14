@@ -189,6 +189,9 @@ createApp({
     const scanFps = ref(0), lastScan = ref(''), perfLine = ref('');
     const downloadUrl = ref('');
     const needPassword = ref(false), password = ref('');
+    // While true we drop every frame: the password has not been typed yet, so
+    // nothing has been authenticated. The sender re-sends; the radio is cheap.
+    let authPending = false;
     const fbState = ref('idle'), fbSent = ref(0), fbLastError = ref('');
 
     let session = new QSC.ReceiverSession();
@@ -360,7 +363,7 @@ createApp({
           width: { ideal: 1280 },
           height: { ideal: 720 },
           aspectRatio: { ideal: 16 / 9 },
-          frameRate: { ideal: 60, min: 24 },
+          frameRate: { ideal: 60 },
         },
       });
       videoEl.value.srcObject = stream;
@@ -710,6 +713,7 @@ createApp({
       lastScan.value = text.slice(0, 60);
       let bytes;
       try { bytes = QSC.base45Decode(text); } catch (e) { return; }
+      if (authPending) return;
 
       const tIng0 = performance.now();
       const res = session.ingest(bytes);
@@ -756,6 +760,13 @@ createApp({
           ((session.fileMeta.flags & 1) ? ' · compressed' : '') +
           ((session.fileMeta.flags & 2) ? ' · encrypted' : '');
         pushTel({ kind: 'file', name: fileName.value, origSize: fileSize.value, txSize: expectedBytes.value, rounds: totalRounds.value });
+        // Ask now, not at the end: the tag on every frame can only be checked
+        // once the key exists, and the salt travels in this manifest.
+        if ((session.fileMeta.flags & 2) && !session.macKey) {
+          authPending = true;
+          needPassword.value = true;
+          status.value = 'Encrypted file · enter the password to authenticate frames';
+        }
       } else if (res.status === 'round') {
         if (session.totalRounds) totalRounds.value = session.totalRounds;
       } else if (res.status === 'round-complete') {
@@ -812,6 +823,13 @@ createApp({
     }
 
     async function complete() {
+      const meta = session.fileMeta;
+      if (meta && (meta.flags & 2) && !session.macKey) {
+        authPending = true;
+        needPassword.value = true;
+        status.value = 'Encrypted file · enter the password to authenticate frames';
+        return;
+      }
       status.value = 'All rounds received — checking checksum…';
       const out = await session.finalize(password.value || undefined);
       if (out.needPassword) { needPassword.value = true; status.value = 'Encrypted file: password needed'; return; }
@@ -821,11 +839,25 @@ createApp({
     }
 
     async function submitPassword() {
-      const out = await session.finalize(password.value);
-      if (out.error) { status.value = 'Could not finish: ' + out.error; return; }
-      if (out.needPassword) return;
-      needPassword.value = false;
-      save(out);
+      const pw = password.value;
+      if (!pw) return;
+      const meta = session.fileMeta;
+      if (meta && (meta.flags & 2) && !session.macKey) {
+        status.value = 'Checking password…';
+        try {
+          const keys = await QSC.deriveKey(pw, session.streamId, meta.salt);
+          // encMeta is AES-GCM sealed, so a successful open proves the key.
+          if (meta.encMeta) await QSC.decryptBytes(meta.encMeta, pw, session.streamId, meta.salt);
+          session.setMacKey(keys.macKey);
+        } catch (e) {
+          status.value = 'Wrong password (or a forged manifest)';
+          return;
+        }
+        authPending = false;
+        needPassword.value = false;
+        status.value = 'Password accepted · authenticating every frame';
+      }
+      if (session.assemble()) { await complete(); return; }
     }
 
     function save(out) {
@@ -992,6 +1024,7 @@ createApp({
       lastScan.value = ''; scanFps.value = 0; fbSent.value = 0;
       fbState.value = 'idle'; fbLastError.value = '';
       needPassword.value = false; password.value = '';
+      authPending = false;
       if (downloadUrl.value) { URL.revokeObjectURL(downloadUrl.value); downloadUrl.value = ''; }
       status.value = 'Press Start, then point the camera at the PC screen.';
     }

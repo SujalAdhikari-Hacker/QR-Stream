@@ -25,6 +25,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 METRICS = os.path.join(ROOT, 'metrics.jsonl')
 LOGS_FILE = os.path.join(ROOT, 'logs.jsonl')
 
+# Static serving must never hand out TLS keys, run logs or this server's source.
+BLOCKED_SUFFIXES = ('.pem', '.key', '.jsonl', '.log', '.py', '.pyc')
+
 FEEDBACK_LOCK = threading.Lock()
 FEEDBACK = {}
 FEEDBACK_TTL = 120.0
@@ -86,6 +89,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._feedback_get()
         if self.path.startswith('/telemetry'):
             return self._telemetry_get()
+        # Never serve key material, run logs or the server's own source.
+        path = self.path.split('?', 1)[0].lower()
+        if path.endswith(BLOCKED_SUFFIXES):
+            return self._fail(404)
         return super().do_GET()
 
     def _telemetry_get(self):

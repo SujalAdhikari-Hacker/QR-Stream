@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T13:23:22.481Z",
+  "generatedAt": "2026-12-14T10:56:38.262Z",
   "env": {
     "nodeVersion": "v24.15.0",
     "platform": "win32",
@@ -1695,53 +1695,53 @@
     "cryptoBench": [
       {
         "sizeKB": 10,
-        "pbkdf2AesInitMs": 93.3,
-        "frameGenAndHmacUs": 14.4,
-        "frameVerifyHmacUs": 4.8,
-        "base45DecodeUs": 0.8
+        "pbkdf2AesInitMs": 174.8,
+        "frameGenAndHmacUs": 28.9,
+        "frameVerifyHmacUs": 11.8,
+        "base45DecodeUs": 2.6
       },
       {
         "sizeKB": 100,
-        "pbkdf2AesInitMs": 89.1,
-        "frameGenAndHmacUs": 12.2,
-        "frameVerifyHmacUs": 4.8,
-        "base45DecodeUs": 0.9
+        "pbkdf2AesInitMs": 172.9,
+        "frameGenAndHmacUs": 29.3,
+        "frameVerifyHmacUs": 13.3,
+        "base45DecodeUs": 1.9
       },
       {
         "sizeKB": 500,
-        "pbkdf2AesInitMs": 90,
-        "frameGenAndHmacUs": 12.9,
-        "frameVerifyHmacUs": 4.8,
-        "base45DecodeUs": 0.7
+        "pbkdf2AesInitMs": 177.3,
+        "frameGenAndHmacUs": 30.1,
+        "frameVerifyHmacUs": 14.6,
+        "base45DecodeUs": 2.4
       },
       {
         "sizeKB": 1024,
-        "pbkdf2AesInitMs": 101.8,
-        "frameGenAndHmacUs": 14.4,
-        "frameVerifyHmacUs": 4.7,
-        "base45DecodeUs": 0.7
+        "pbkdf2AesInitMs": 175.8,
+        "frameGenAndHmacUs": 31.9,
+        "frameVerifyHmacUs": 12.9,
+        "base45DecodeUs": 2
       }
     ],
     "gaussBench": [
       {
         "K": 32,
-        "avgDecodeMs": 0.48
+        "avgDecodeMs": 0.66
       },
       {
         "K": 64,
-        "avgDecodeMs": 0.92
+        "avgDecodeMs": 2.37
       },
       {
         "K": 100,
-        "avgDecodeMs": 2.99
+        "avgDecodeMs": 7
       },
       {
         "K": 150,
-        "avgDecodeMs": 5.38
+        "avgDecodeMs": 18.4
       },
       {
         "K": 200,
-        "avgDecodeMs": 10.62
+        "avgDecodeMs": 26.24
       }
     ],
     "qrEncodeBench": [
@@ -1752,8 +1752,8 @@
         "gridCount": 1,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 9.31,
-        "maxEncodeFps": 107.4
+        "batchEncodeMs": 18.25,
+        "maxEncodeFps": 54.79
       },
       {
         "label": "1x1 Mono (650B, L)",
@@ -1762,8 +1762,8 @@
         "gridCount": 1,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 9.67,
-        "maxEncodeFps": 103.46
+        "batchEncodeMs": 20.64,
+        "maxEncodeFps": 48.45
       },
       {
         "label": "2x1 Mono (650B, L)",
@@ -1772,8 +1772,8 @@
         "gridCount": 2,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 17.81,
-        "maxEncodeFps": 56.14
+        "batchEncodeMs": 40.17,
+        "maxEncodeFps": 24.89
       },
       {
         "label": "2x2 Mono (650B, L)",
@@ -1782,8 +1782,8 @@
         "gridCount": 4,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 44.24,
-        "maxEncodeFps": 22.6
+        "batchEncodeMs": 71.93,
+        "maxEncodeFps": 13.9
       },
       {
         "label": "2x1 RGB (650B, L)",
@@ -1792,8 +1792,8 @@
         "gridCount": 6,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 89.81,
-        "maxEncodeFps": 11.13
+        "batchEncodeMs": 123.27,
+        "maxEncodeFps": 8.11
       },
       {
         "label": "2x2 RGB (650B, L)",
@@ -1802,8 +1802,8 @@
         "gridCount": 12,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 111.83,
-        "maxEncodeFps": 8.94
+        "batchEncodeMs": 203.37,
+        "maxEncodeFps": 4.92
       }
     ],
     "encodingCompare": {
@@ -1891,9 +1891,9 @@
         "overhead": 1.011,
         "refreshes": 302,
         "targetFps": 13.33,
-        "effectiveFps": 11.13,
-        "wallSec": 27.13,
-        "goodputKBps": 37.74,
+        "effectiveFps": 8.11,
+        "wallSec": 37.24,
+        "goodputKBps": 27.5,
         "verified": true
       },
       {
@@ -1905,9 +1905,9 @@
         "overhead": 1.015,
         "refreshes": 158,
         "targetFps": 13.33,
-        "effectiveFps": 8.94,
-        "wallSec": 17.67,
-        "goodputKBps": 57.94,
+        "effectiveFps": 4.92,
+        "wallSec": 32.11,
+        "goodputKBps": 31.89,
         "verified": true
       }
     ],

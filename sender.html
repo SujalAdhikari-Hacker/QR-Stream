@@ -212,7 +212,7 @@ createApp({
       return { ...cells, channels: ch, count: cells.cells * ch };
     });
 
-    let tx = null, bytes = null, name = '', timer = null, fbTimer = null;
+    let tx = null, bytes = null, name = '', timer = null, fbTimer = null, pollBusy = false;
     let playing_since = 0, fpsMark = 0, fpsCount = 0;
     let lastDone = 0, lastDoneCount = 0, ctl = null, adaptAt = 0, nextAt = 0;
     const verCache = { key: '', version: 0, modules: 0 };
@@ -438,6 +438,13 @@ createApp({
         drawBatch(tx.nextBatch(count));
       }
       shown += count; framesShown.value = shown;
+      // No feedback means no way to know the phone finished. Two passes of the
+      // expected budget cover about 50% frame loss, then stop instead of looping.
+      if (airGapOnly.value && estimatedFrames.value && shown >= estimatedFrames.value * 2) {
+        status.value = '✓ Sent ' + shown + ' codes (open loop, no confirmation) · press play to repeat';
+        pause();
+        return;
+      }
       syncRound();
       schedulePreRender();
       fpsCount++;
@@ -482,9 +489,11 @@ createApp({
     function stopFeedback() { if (fbTimer) { clearInterval(fbTimer); fbTimer = null; } }
 
     async function poll() {
-      if (!tx) return;
-      const sid = tx.streamId.toString(16).toUpperCase().padStart(8, '0');
+      // Overlapping polls on a slow phone can land out of order and rewind a round.
+      if (!tx || pollBusy) return;
+      pollBusy = true;
       try {
+        const sid = tx.streamId.toString(16).toUpperCase().padStart(8, '0');
         const res = await fetch('/feedback?session=' + encodeURIComponent(sid), { cache: 'no-store' });
         if (!res.ok) { fbStatus.value = 'error'; return; }
         const fb = await res.json();
@@ -527,6 +536,8 @@ createApp({
         }
       } catch (e) {
         fbStatus.value = 'error';
+      } finally {
+        pollBusy = false;
       }
     }
 

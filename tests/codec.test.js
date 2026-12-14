@@ -314,6 +314,39 @@ function sameBytes(a, b) {
     });
   }
 
+  // ── forged header cannot size a round ──────────────────────────────────
+  {
+    const tx = new Q.Transmission(rnd(5000, 77), { blockSize: 650, compress: false });
+    await tx.init();
+    const rx = new Q.ReceiverSession();
+    const huge = Q.encodeBlock(tx.streamId, 3, 60000, 0, rnd(650, 1));
+    ok('forged block header with absurd K is rejected', () => {
+      assert.strictEqual(rx.ingest(huge).status, 'bad');
+      assert.strictEqual(rx.rounds.has(3), false);
+    });
+  }
+
+  // ── key can be set from the encrypted manifest, before any block ───────
+  {
+    const payload = rnd(20000, 55);
+    const pw = 'early-key';
+    const tx = new Q.Transmission(payload, { blockSize: 650, password: pw, name: 'locked.bin' });
+    await tx.init();
+    const rx = new Q.ReceiverSession();
+    const r0 = rx.ingest(tx.fileFrame());
+    const keys = await Q.deriveKey(pw, rx.streamId, rx.fileMeta.salt);
+    rx.setMacKey(keys.macKey);
+    const forged = Q.encodeBlock(tx.streamId, 0, tx.rounds[0].K, 0, rnd(650, 9));
+    const badAuth = new Uint8Array(forged.length + 8);
+    badAuth.set(forged, 0); badAuth[2] = Q.VER_AUTH; badAuth.set(rnd(8, 3), forged.length);
+    ok('key taken from the encrypted manifest rejects forged frames before any block', () => {
+      assert.strictEqual(r0.status, 'file');
+      assert.ok((rx.fileMeta.flags & 2) !== 0, 'manifest must be marked encrypted');
+      assert.ok(rx.macKey, 'macKey must be set from the manifest salt');
+      assert.strictEqual(rx.ingest(badAuth).status, 'auth-fail');
+    });
+  }
+
   // ── open-loop (true air-gap) multi-round transfer ──────────────────────
   {
     const payload = rnd(150 * 1024, 888);
