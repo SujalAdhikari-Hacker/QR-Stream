@@ -31,7 +31,7 @@ async function run(size, { perRefresh = 2, loss = 0.12, fbEvery = 3, lag = 5, tr
       if (refreshes % fbEvery === 0) {
         let cur = 0;
         for (let i = 0; i < rx.totalRounds; i++) { const r = rx.rounds.get(i); if (!r || !r.complete) { cur = i; break; } }
-        q.push({ at: refreshes + lag, fb: { doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur), needManifest: rx.needManifest ? rx.needManifest() : undefined } });
+        q.push({ at: refreshes + lag, fb: { doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta } });
       }
       while (q.length && q[0].at <= refreshes) tx.applyFeedback(q.shift().fb);
     }

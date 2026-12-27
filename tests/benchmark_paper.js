@@ -90,6 +90,7 @@ async function simTransfer({ size, blockSize = 650, ecc = 'L', lossRate = 0, bur
           totalRounds: rx.totalRounds,
           roundIndex: cur,
           miss: rx.missing(cur),
+          hasFile: !!rx.fileMeta,
         });
       }
     }
@@ -121,12 +122,12 @@ async function simTransfer({ size, blockSize = 650, ecc = 'L', lossRate = 0, bur
 
 function benchRateControlDynamic() {
   // Simulate a 30-second optical link trace matching sender.html (2x1 Mono, 650 B/QR, 2 QRs/refresh = 1300 B/refresh)
-  // RateController defaults in sender.html: start=75 ms (13.33 fps), min=40 ms (25 fps), max=180 ms (5.56 fps), step=1.4x
+  // RateController defaults in sender.html: start=75 ms (13.33 fps), min=33 ms (30 fps), max=180 ms (5.56 fps), step=1.4x
   // 0-10s: sharp focus (camera max 20 refreshes/s, 5% optical loss)
   // 10-20s: defocus / motion blur (camera max 6 refreshes/s, 45% optical loss)
   // 20-30s: refocused (camera max 20 refreshes/s, 5% optical loss)
   function runPolicy(adaptive) {
-    const ctl = new Q.RateController({ start: 75, min: 40, max: 180 });
+    const ctl = new Q.RateController({ start: 75, min: 33, max: 180 });
     let interval = 75;
     let t = 0, decoded = 0, sent = 0, wasted = 0;
     const trace = [];
@@ -373,6 +374,7 @@ async function benchMicro() {
           totalRounds: rx.totalRounds,
           roundIndex: cur,
           miss: rx.missing(cur),
+          hasFile: !!rx.fileMeta,
         });
       }
     }
@@ -410,6 +412,13 @@ async function benchMicro() {
     await benchGrid('2x1 RGB (650B, L, 75ms)',    { size: MB, blockSize: 650, ecc: 'L', gridCount: 6,  targetFps: 13.33, lossRate: 0.05 }),
     await benchGrid('2x2 RGB (650B, L, 75ms)',    { size: MB, blockSize: 650, ecc: 'L', gridCount: 12, targetFps: 13.33, lossRate: 0.05 }),
   ];
+  // High-refresh modes unlocked by the fast encoder (adaptive floor 33 ms = 30.3 fps).
+  const exp7Modes = [
+    await benchGrid('2x1 Mono (650B, L, 33ms)',   { size: MB, blockSize: 650, ecc: 'L', gridCount: 2,  targetFps: 30.303, lossRate: 0.05 }),
+    await benchGrid('2x2 Mono (650B, L, 33ms)',   { size: MB, blockSize: 650, ecc: 'L', gridCount: 4,  targetFps: 30.303, lossRate: 0.05 }),
+    await benchGrid('2x1 RGB (650B, L, 33ms)',    { size: MB, blockSize: 650, ecc: 'L', gridCount: 6,  targetFps: 30.303, lossRate: 0.05 }),
+    await benchGrid('2x2 RGB (650B, L, 33ms)',    { size: MB, blockSize: 650, ecc: 'L', gridCount: 12, targetFps: 30.303, lossRate: 0.05 }),
+  ];
   const exp6Scaling = [
     await benchGrid('0.25 MB', { size: 256 * 1024, blockSize: 650, ecc: 'L', gridCount: 2, targetFps: 13.33, lossRate: 0.05 }),
     await benchGrid('1 MB',    { size: MB,         blockSize: 650, ecc: 'L', gridCount: 2, targetFps: 13.33, lossRate: 0.05 }),
@@ -419,6 +428,7 @@ async function benchMicro() {
   const exp6 = { modes: exp6Modes, scaling2x1: exp6Scaling };
   console.log('\nProtocol Goodput (1 MB, 5% loss, encode-capped):', exp6Modes.map(x => `${x.label}=${x.goodputKBps} KB/s (${x.wallSec}s @ ${x.effectiveFps}fps)`).join(' | '));
   console.log('2x1 Mono Scaling:', exp6Scaling.map(x => `${x.label}=${x.goodputKBps} KB/s (${x.wallSec}s, ${x.rounds}r)`).join(' | '));
+  console.log('High-Refresh 30fps Modes (1 MB, 5% loss, encode-capped):', exp7Modes.map(x => `${x.label}=${x.goodputKBps} KB/s (${x.wallSec}s @ ${x.effectiveFps}fps)`).join(' | '));
 
   const results = {
     generatedAt: new Date().toISOString(),
@@ -440,6 +450,7 @@ async function benchMicro() {
     exp4,
     exp5,
     exp6,
+    exp7: { highRefreshModes: exp7Modes },
   };
   fs.writeFileSync(path.join(outDir, 'results.json'), JSON.stringify(results, null, 2));
   console.log('\nSaved paper/results.json');

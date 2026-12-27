@@ -29,7 +29,9 @@ LOGS_FILE = os.path.join(ROOT, 'logs.jsonl')
 BLOCKED_SUFFIXES = ('.pem', '.key', '.jsonl', '.log', '.py', '.pyc')
 
 FEEDBACK_LOCK = threading.Lock()
+FEEDBACK_COND = threading.Condition(FEEDBACK_LOCK)
 FEEDBACK = {}
+FEEDBACK_REV = {}
 FEEDBACK_TTL = 120.0
 MAX_SESSIONS = 64
 
@@ -43,9 +45,11 @@ def prune_feedback():
     stale = [k for k, v in FEEDBACK.items() if now - v.get('ts', 0) > FEEDBACK_TTL]
     for k in stale:
         FEEDBACK.pop(k, None)
+        FEEDBACK_REV.pop(k, None)
     if len(FEEDBACK) > MAX_SESSIONS:
         for k, _ in sorted(FEEDBACK.items(), key=lambda kv: kv[1].get('ts', 0))[:len(FEEDBACK) - MAX_SESSIONS]:
             FEEDBACK.pop(k, None)
+            FEEDBACK_REV.pop(k, None)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -112,9 +116,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         from urllib.parse import urlparse, parse_qs
         qs = parse_qs(urlparse(self.path).query)
         session = (qs.get('session') or [''])[0]
-        with FEEDBACK_LOCK:
+        try:
+            since = int((qs.get('since') or ['0'])[0])
+        except ValueError:
+            since = 0
+        try:
+            wait_ms = int((qs.get('wait') or ['0'])[0])
+        except ValueError:
+            wait_ms = 0
+        wait_ms = max(0, min(wait_ms, 5000))
+        deadline = time.monotonic() + wait_ms / 1000.0
+        with FEEDBACK_COND:
             prune_feedback()
-            payload = FEEDBACK.get(session, {}) if session else dict(FEEDBACK)
+            if session and wait_ms > 0:
+                # Long-poll: wake the sender the instant the phone posts a new
+                # revision, instead of making it wait for its next poll tick.
+                while FEEDBACK_REV.get(session, 0) <= since:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        break
+                    FEEDBACK_COND.wait(remaining)
+            if session:
+                payload = dict(FEEDBACK.get(session, {}))
+                if session in FEEDBACK_REV:
+                    payload['rev'] = FEEDBACK_REV[session]
+            else:
+                payload = dict(FEEDBACK)
         self._send_json(payload)
 
     # -- POST --------------------------------------------------------------
@@ -183,9 +210,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not session or len(session) > 64:
             return self._fail(400)
         data['ts'] = time.time()
-        with FEEDBACK_LOCK:
+        with FEEDBACK_COND:
             prune_feedback()
             FEEDBACK[session] = data
+            FEEDBACK_REV[session] = FEEDBACK_REV.get(session, 0) + 1
+            FEEDBACK_COND.notify_all()
         self.send_response(204)
         self.send_header('Content-Length', '0')
         self.end_headers()

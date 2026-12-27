@@ -582,6 +582,7 @@
   var HARD_CAP = 2.2;        // stop a round only if feedback goes silent this long
   var FILE_EVERY = 64;       // file manifest airtime share
   var ROUND_EVERY = 128;     // round manifest airtime share
+  var MAX_K = 1024;          // protocol limit on source blocks per round
 
   function pickRounds(size) {
     var target = size > 4 * 1048576 ? 256 * 1024 : ROUND_TARGET_BYTES;
@@ -762,7 +763,9 @@
 
     this.sinceFile++;
     this.sinceRound++;
-    if (this.sinceFile >= FILE_EVERY) {
+    // Once the receiver has acknowledged the file manifest, only refresh it
+    // occasionally (covering a receiver reset) instead of every 64 frames.
+    if (this.sinceFile >= (this.peerHasFile ? 512 : FILE_EVERY)) {
       this.sinceFile = 0;
       this.frameIndex++;
       return this.fileFrame();
@@ -850,9 +853,9 @@
   Transmission.prototype.applyFeedback = function (fb) {
     if (!fb) return null;
     this.hasFeedback = true;
-    if (fb.totalRounds > 0 || fb.doneMask > 0 || (Array.isArray(fb.doneRounds) && fb.doneRounds.length > 0)) {
-      this.peerHasFile = true;
-    }
+    // Explicit acknowledgement only: totalRounds can come from a round
+    // manifest, which must not be mistaken for receipt of the file manifest.
+    if (typeof fb.hasFile === 'boolean') this.peerHasFile = fb.hasFile;
     var n = this.rounds.length;
     if (typeof fb.doneMask === 'number') {
       this.doneMask = fb.doneMask;
@@ -872,7 +875,13 @@
       var rr = self.rounds[idx];
       if (rr && rr.blocks) rr.blocks = null;
     });
-    if (this.doneSet.size >= n || (n <= 30 && this.doneMask === ((1 << n) - 1))) return 'done';
+    if (this.doneSet.size >= n || (n <= 30 && this.doneMask === ((1 << n) - 1))) {
+      if (this.peerHasFile) return 'done';
+      // All rounds decoded, but the receiver still lacks the file manifest
+      // (its first copy was lost). Send it now instead of stopping early.
+      if (!this.queue.length) this.queue.push({ kind: 'file' });
+      return null;
+    }
 
     // current round finished -> move on immediately, no oversending
     if (this.isRoundDone(this.roundIndex)) {
@@ -891,7 +900,7 @@
     if (fb.roundIndex === this.roundIndex && fb.miss) {
       this.setWanted(fb.roundIndex, fb.miss);
       var curR = this.current();
-      if (fb.miss.length === 0 && curR && curR.emitted >= 4 && !this.queue.length) {
+      if (Array.isArray(fb.miss) && fb.miss.length === 0 && curR && curR.emitted >= 4 && !this.queue.length) {
         this.queue.push({ kind: 'round', round: this.roundIndex });
         if (!this.peerHasFile) this.queue.push({ kind: 'file' });
       }
@@ -912,7 +921,7 @@
       this.wantedAt = 0;
       this.wantedSentAt.clear();
     }
-    this.wanted = list.slice(0, 200);
+    this.wanted = list.slice(0, MAX_K);
     this.wantedRound = round;
   };
 
@@ -943,7 +952,7 @@
   };
 
   // ── RoundDecoder (LT + peeling + Gaussian fallback) ─────────────────────
-  var SOLVE_MAX_K = 1024;   // bitset solver stays small enough to finish instantly
+  var SOLVE_MAX_K = MAX_K;  // bitset solver stays small enough to finish instantly
   var useGaussian = true;
 
   function RoundDecoder(K, blockSize, round) {
@@ -1255,7 +1264,13 @@
     r.payload = payload;
     r.dec.recovered = null;
     r.dec.pending = [];
-    if (this._allDone()) return { status: 'complete' };
+    if (this._allDone()) {
+      // Without the file manifest we cannot validate CRC/size or decrypt, so
+      // keep the session open until the manifest arrives (sender resends it).
+      return this.fileMeta
+        ? { status: 'complete' }
+        : { status: 'round-complete', round: r.index, done: this.doneCount(), total: this.totalRounds };
+    }
     return { status: 'round-complete', round: r.index, done: this.doneCount(), total: this.totalRounds };
   };
 
@@ -1264,7 +1279,7 @@
     this.rounds.forEach(function (r) {
       if (!r.complete && r.pendingPayload && r.roundCrc !== null) self._finishRound(r);
     });
-    return this._allDone() ? { status: 'complete' } : null;
+    return this._allDone() && this.fileMeta ? { status: 'complete' } : null;
   };
 
   ReceiverSession.prototype._allDone = function () {
@@ -1280,7 +1295,7 @@
     var r = this.rounds.get(round);
     if (!r || r.complete) return [];
     var out = [];
-    for (var i = 0; i < r.K && out.length < 200; i++) {
+    for (var i = 0; i < r.K && out.length < MAX_K; i++) {
       if (r.dec.recovered[i] === null) out.push(i);
     }
     return out;
@@ -1306,6 +1321,7 @@
     if (this.completed && this.result) return this.result;
     var data = this.assemble();
     if (!data) return { error: 'Not all rounds received yet' };
+    if (!this.fileMeta) return { error: 'File manifest not received yet' };
     var flags = this.fileMeta ? this.fileMeta.flags : 0;
     var meta = this.fileMeta;
 
@@ -1362,7 +1378,7 @@
   // ── rate controller (pure, unit-testable) ───────────────────────────────
   function RateController(cfg) {
     cfg = cfg || {};
-    this.min = cfg.min || 40;
+    this.min = cfg.min || 33;
     this.max = cfg.max || 180;
     this.start = cfg.start || 90;
     this.step = cfg.step || 1.4;

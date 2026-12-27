@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T10:56:38.262Z",
+  "generatedAt": "2026-12-27T02:20:46.310Z",
   "env": {
-    "nodeVersion": "v24.15.0",
+    "nodeVersion": "v26.15.1",
     "platform": "win32",
     "arch": "x64"
   },
@@ -41,7 +41,7 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 165,
+        "avgFrames": 164,
         "avgSymbols": 158,
         "avgK": 158,
         "overhead": 1,
@@ -77,10 +77,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 186.4,
-        "avgSymbols": 161.9,
+        "avgFrames": 183.6,
+        "avgSymbols": 161.1,
         "avgK": 158,
-        "overhead": 1.0246835443037974,
+        "overhead": 1.019620253164557,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -113,10 +113,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 209.4,
-        "avgSymbols": 160.6,
+        "avgFrames": 206.4,
+        "avgSymbols": 160.9,
         "avgK": 158,
-        "overhead": 1.0164556962025317,
+        "overhead": 1.018354430379747,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -149,10 +149,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 238.4,
-        "avgSymbols": 161.8,
+        "avgFrames": 237,
+        "avgSymbols": 162.3,
         "avgK": 158,
-        "overhead": 1.0240506329113923,
+        "overhead": 1.0272151898734176,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -185,10 +185,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 285.3,
-        "avgSymbols": 163.1,
+        "avgFrames": 280.5,
+        "avgSymbols": 162.1,
         "avgK": 158,
-        "overhead": 1.0322784810126582,
+        "overhead": 1.0259493670886075,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -221,10 +221,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 357.2,
-        "avgSymbols": 164.9,
+        "avgFrames": 409,
+        "avgSymbols": 169.1,
         "avgK": 158,
-        "overhead": 1.0436708860759494,
+        "overhead": 1.070253164556962,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -248,7 +248,7 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 184.3,
+        "avgFrames": 182,
         "avgSymbols": 159,
         "avgK": 158,
         "overhead": 1.0063291139240507,
@@ -273,10 +273,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 214.6,
-        "avgSymbols": 161.1,
+        "avgFrames": 212.8,
+        "avgSymbols": 161.9,
         "avgK": 158,
-        "overhead": 1.019620253164557,
+        "overhead": 1.0246835443037974,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -298,10 +298,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 224.6,
-        "avgSymbols": 160.8,
+        "avgFrames": 221.6,
+        "avgSymbols": 160.1,
         "avgK": 158,
-        "overhead": 1.0177215189873419,
+        "overhead": 1.0132911392405064,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -323,10 +323,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 254.4,
-        "avgSymbols": 162.6,
+        "avgFrames": 253.8,
+        "avgSymbols": 163.8,
         "avgK": 158,
-        "overhead": 1.0291139240506328,
+        "overhead": 1.0367088607594936,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 0
       }
@@ -339,7 +339,7 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 86.1,
+        "avgFrames": 85.4,
         "avgSymbols": 79.3,
         "avgK": 79,
         "overhead": 1.0037974683544304,
@@ -350,7 +350,7 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 86.1,
+        "avgFrames": 85.4,
         "avgSymbols": 79.3,
         "avgK": 79,
         "overhead": 1.0037974683544304,
@@ -364,10 +364,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 147.1,
-        "avgSymbols": 135.4,
+        "avgFrames": 145,
+        "avgSymbols": 134.8,
         "avgK": 79,
-        "overhead": 1.7139240506329114,
+        "overhead": 1.7063291139240506,
         "corruptRoundsPerTrial": 0.7,
         "authRejectedPerTrial": 0
       },
@@ -375,10 +375,10 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 87.8,
-        "avgSymbols": 80,
+        "avgFrames": 86.2,
+        "avgSymbols": 79.2,
         "avgK": 79,
-        "overhead": 1.0126582278481013,
+        "overhead": 1.0025316455696203,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 1
       }
@@ -389,23 +389,23 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 530.1,
-        "avgSymbols": 501,
+        "avgFrames": 547.1,
+        "avgSymbols": 524,
         "avgK": 79,
-        "overhead": 6.341772151898734,
-        "corruptRoundsPerTrial": 5.3,
+        "overhead": 6.632911392405063,
+        "corruptRoundsPerTrial": 5.6,
         "authRejectedPerTrial": 0
       },
       "withAuth": {
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 86.9,
+        "avgFrames": 86.1,
         "avgSymbols": 79.1,
         "avgK": 79,
         "overhead": 1.0012658227848101,
         "corruptRoundsPerTrial": 0,
-        "authRejectedPerTrial": 4.8
+        "authRejectedPerTrial": 4.6
       }
     },
     {
@@ -414,23 +414,23 @@
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 8337.8,
-        "avgSymbols": 8131.4,
+        "avgFrames": 5324.7,
+        "avgSymbols": 5257.3,
         "avgK": 79,
-        "overhead": 102.92911392405064,
-        "corruptRoundsPerTrial": 101.1,
+        "overhead": 66.54810126582278,
+        "corruptRoundsPerTrial": 65,
         "authRejectedPerTrial": 0
       },
       "withAuth": {
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 86.6,
-        "avgSymbols": 79.1,
+        "avgFrames": 85.9,
+        "avgSymbols": 79.2,
         "avgK": 79,
-        "overhead": 1.0012658227848101,
+        "overhead": 1.0025316455696203,
         "corruptRoundsPerTrial": 0,
-        "authRejectedPerTrial": 8.4
+        "authRejectedPerTrial": 8.3
       }
     },
     {
@@ -443,17 +443,17 @@
         "avgSymbols": null,
         "avgK": null,
         "overhead": null,
-        "corruptRoundsPerTrial": 256.9,
+        "corruptRoundsPerTrial": 260,
         "authRejectedPerTrial": 0
       },
       "withAuth": {
         "completed": 10,
         "trials": 10,
         "completionRate": 1,
-        "avgFrames": 87.2,
-        "avgSymbols": 79.9,
+        "avgFrames": 86.7,
+        "avgSymbols": 80.2,
         "avgK": 79,
-        "overhead": 1.0113924050632912,
+        "overhead": 1.0151898734177216,
         "corruptRoundsPerTrial": 0,
         "authRejectedPerTrial": 17.5
       }
@@ -1070,11 +1070,11 @@
       ]
     },
     "adaptive": {
-      "sentRefreshes": 488,
-      "decodedRefreshes": 353,
-      "wastedRefreshes": 135,
-      "deliveryRatio": 0.723,
-      "goodputKBps": 14.94,
+      "sentRefreshes": 496,
+      "decodedRefreshes": 360,
+      "wastedRefreshes": 136,
+      "deliveryRatio": 0.726,
+      "goodputKBps": 15.23,
       "trace": [
         {
           "tSec": 0.3,
@@ -1126,567 +1126,579 @@
         },
         {
           "tSec": 2.55,
-          "intervalMs": 40,
-          "sendFps": 25,
+          "intervalMs": 39,
+          "sendFps": 25.64,
           "decodeFps": 18.52
         },
         {
-          "tSec": 2.83,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 10.71
+          "tSec": 2.82,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 10.99
         },
         {
-          "tSec": 3.11,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 10.71
+          "tSec": 3.1,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 10.99
         },
         {
-          "tSec": 3.39,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 3.37,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.65
         },
         {
-          "tSec": 3.67,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 3.64,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 3.95,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 3.92,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 4.23,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 21.43
+          "tSec": 4.19,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 21.98
         },
         {
-          "tSec": 4.51,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 25
+          "tSec": 4.46,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 25.64
         },
         {
-          "tSec": 4.79,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 4.74,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 5.07,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 14.29
+          "tSec": 5.01,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 14.65
         },
         {
-          "tSec": 5.35,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 5.28,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 5.63,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 5.56,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 5.91,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 5.83,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
         },
         {
-          "tSec": 6.19,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 6.11,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 6.47,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 6.38,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 6.75,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 6.66,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 7.03,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 6.93,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 7.31,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 7.2,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.65
         },
         {
-          "tSec": 7.59,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 7.48,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 7.87,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 7.75,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
         },
         {
-          "tSec": 8.15,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 8.03,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 8.43,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 8.3,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
         },
         {
-          "tSec": 8.71,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 8.58,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
         },
         {
-          "tSec": 8.99,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 8.85,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 9.27,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 9.13,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 9.55,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 14.29
+          "tSec": 9.4,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 14.65
         },
         {
-          "tSec": 9.83,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 9.67,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 10.11,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 9.95,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 10.39,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 3.57
+          "tSec": 10.22,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 7.27
         },
         {
-          "tSec": 10.67,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 3.57
+          "tSec": 10.5,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 3.64
         },
         {
-          "tSec": 10.95,
-          "intervalMs": 56,
-          "sendFps": 17.86,
+          "tSec": 10.77,
+          "intervalMs": 55,
+          "sendFps": 18.18,
           "decodeFps": 0
         },
         {
-          "tSec": 11.23,
-          "intervalMs": 56,
-          "sendFps": 17.86,
+          "tSec": 11.05,
+          "intervalMs": 55,
+          "sendFps": 18.18,
           "decodeFps": 0
         },
         {
-          "tSec": 11.51,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 3.57
+          "tSec": 11.32,
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 3.64
         },
         {
-          "tSec": 11.82,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 3.21
+          "tSec": 11.63,
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 3.25
         },
         {
-          "tSec": 12.13,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 3.21
+          "tSec": 11.94,
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 3.25
         },
         {
-          "tSec": 12.45,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 3.21
+          "tSec": 12.25,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 3.25
         },
         {
-          "tSec": 12.77,
-          "intervalMs": 109,
-          "sendFps": 9.17,
+          "tSec": 12.57,
+          "intervalMs": 108,
+          "sendFps": 9.26,
           "decodeFps": 0
         },
         {
-          "tSec": 13.1,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 3.06
+          "tSec": 12.89,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 13.43,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 3.06
+          "tSec": 13.22,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 13.75,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.06
+          "tSec": 13.54,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 14.06,
-          "intervalMs": 153,
-          "sendFps": 6.54,
+          "tSec": 13.84,
+          "intervalMs": 151,
+          "sendFps": 6.62,
           "decodeFps": 0
         },
         {
-          "tSec": 14.37,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 14.15,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 14.67,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 14.45,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 14.98,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 6.54
+          "tSec": 14.75,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 15.28,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 15.05,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 15.59,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 15.35,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 15.9,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 6.54
+          "tSec": 15.66,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 16.2,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.54
+          "tSec": 15.96,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 16.53,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 3.06
+          "tSec": 16.28,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 16.86,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.12
+          "tSec": 16.61,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.17
         },
         {
-          "tSec": 17.18,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.06
+          "tSec": 16.93,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 17.49,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 17.23,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 17.8,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 6.54
+          "tSec": 17.53,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 18.1,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.54
+          "tSec": 17.84,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 18.43,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.12
+          "tSec": 18.16,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.17
         },
         {
-          "tSec": 18.75,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 3.06
+          "tSec": 18.48,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 19.08,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.06
+          "tSec": 18.81,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.09
         },
         {
-          "tSec": 19.39,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 19.11,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 19.69,
-          "intervalMs": 153,
-          "sendFps": 6.54,
+          "tSec": 19.41,
+          "intervalMs": 151,
+          "sendFps": 6.62,
           "decodeFps": 0
         },
         {
-          "tSec": 20,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 3.27
+          "tSec": 19.71,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 3.31
         },
         {
-          "tSec": 20.31,
-          "intervalMs": 153,
-          "sendFps": 6.54,
-          "decodeFps": 6.54
+          "tSec": 20.02,
+          "intervalMs": 151,
+          "sendFps": 6.62,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 20.61,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.54
+          "tSec": 20.32,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.62
         },
         {
-          "tSec": 20.94,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 9.17
+          "tSec": 20.64,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 9.26
         },
         {
-          "tSec": 21.27,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 6.12
+          "tSec": 20.97,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 6.17
         },
         {
-          "tSec": 21.59,
-          "intervalMs": 109,
-          "sendFps": 9.17,
-          "decodeFps": 9.17
+          "tSec": 21.29,
+          "intervalMs": 108,
+          "sendFps": 9.26,
+          "decodeFps": 9.26
+        },
+        {
+          "tSec": 21.61,
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 9.26
         },
         {
           "tSec": 21.92,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 9.17
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 12.99
         },
         {
           "tSec": 22.23,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 12.82
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 9.74
         },
         {
           "tSec": 22.54,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 9.62
+          "intervalMs": 77,
+          "sendFps": 12.99,
+          "decodeFps": 12.99
         },
         {
-          "tSec": 22.86,
-          "intervalMs": 78,
-          "sendFps": 12.82,
-          "decodeFps": 12.82
+          "tSec": 22.85,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 12.99
         },
         {
-          "tSec": 23.17,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 12.82
+          "tSec": 23.12,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
         },
         {
-          "tSec": 23.45,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 23.4,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 23.73,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 23.67,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 24.01,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 23.94,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 24.29,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 24.22,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 10.99
         },
         {
-          "tSec": 24.57,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 10.71
+          "tSec": 24.49,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 24.85,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 24.77,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 25.13,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 25.04,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 25.41,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 25.31,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 21.98
         },
         {
-          "tSec": 25.69,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 25
+          "tSec": 25.59,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 25.97,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 25.86,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 10.99
         },
         {
-          "tSec": 26.25,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 10.71
+          "tSec": 26.13,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 25.64
         },
         {
-          "tSec": 26.53,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 25
+          "tSec": 26.41,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 26.81,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 26.68,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 27.09,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 26.95,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.65
         },
         {
-          "tSec": 27.37,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 14.29
+          "tSec": 27.23,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 27.65,
-          "intervalMs": 56,
-          "sendFps": 17.86,
-          "decodeFps": 17.86
+          "tSec": 27.5,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.18
         },
         {
-          "tSec": 27.93,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 27.77,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 25.64
         },
         {
-          "tSec": 28.21,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 25
+          "tSec": 28.05,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 28.49,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 28.32,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 28.77,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 28.59,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 25.64
         },
         {
-          "tSec": 29.05,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 25
+          "tSec": 28.87,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 29.33,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 21.43
+          "tSec": 29.14,
+          "intervalMs": 39,
+          "sendFps": 25.64,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 29.61,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 29.41,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.32
         },
         {
-          "tSec": 29.89,
-          "intervalMs": 40,
-          "sendFps": 25,
-          "decodeFps": 17.86
+          "tSec": 29.69,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 14.55
+        },
+        {
+          "tSec": 29.96,
+          "intervalMs": 55,
+          "sendFps": 18.18,
+          "decodeFps": 18.18
         }
       ]
     }
@@ -1695,53 +1707,53 @@
     "cryptoBench": [
       {
         "sizeKB": 10,
-        "pbkdf2AesInitMs": 174.8,
-        "frameGenAndHmacUs": 28.9,
-        "frameVerifyHmacUs": 11.8,
-        "base45DecodeUs": 2.6
+        "pbkdf2AesInitMs": 126,
+        "frameGenAndHmacUs": 18.7,
+        "frameVerifyHmacUs": 7.7,
+        "base45DecodeUs": 1.1
       },
       {
         "sizeKB": 100,
-        "pbkdf2AesInitMs": 172.9,
-        "frameGenAndHmacUs": 29.3,
-        "frameVerifyHmacUs": 13.3,
-        "base45DecodeUs": 1.9
+        "pbkdf2AesInitMs": 122.5,
+        "frameGenAndHmacUs": 17,
+        "frameVerifyHmacUs": 6.2,
+        "base45DecodeUs": 1.1
       },
       {
         "sizeKB": 500,
-        "pbkdf2AesInitMs": 177.3,
-        "frameGenAndHmacUs": 30.1,
-        "frameVerifyHmacUs": 14.6,
-        "base45DecodeUs": 2.4
+        "pbkdf2AesInitMs": 129.7,
+        "frameGenAndHmacUs": 17.3,
+        "frameVerifyHmacUs": 5.8,
+        "base45DecodeUs": 0.8
       },
       {
         "sizeKB": 1024,
-        "pbkdf2AesInitMs": 175.8,
-        "frameGenAndHmacUs": 31.9,
-        "frameVerifyHmacUs": 12.9,
-        "base45DecodeUs": 2
+        "pbkdf2AesInitMs": 129.3,
+        "frameGenAndHmacUs": 19.4,
+        "frameVerifyHmacUs": 9.9,
+        "base45DecodeUs": 1.9
       }
     ],
     "gaussBench": [
       {
         "K": 32,
-        "avgDecodeMs": 0.66
+        "avgDecodeMs": 0.41
       },
       {
         "K": 64,
-        "avgDecodeMs": 2.37
+        "avgDecodeMs": 1.19
       },
       {
         "K": 100,
-        "avgDecodeMs": 7
+        "avgDecodeMs": 3.13
       },
       {
         "K": 150,
-        "avgDecodeMs": 18.4
+        "avgDecodeMs": 7.17
       },
       {
         "K": 200,
-        "avgDecodeMs": 26.24
+        "avgDecodeMs": 15.23
       }
     ],
     "qrEncodeBench": [
@@ -1752,8 +1764,8 @@
         "gridCount": 1,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 18.25,
-        "maxEncodeFps": 54.79
+        "batchEncodeMs": 1.58,
+        "maxEncodeFps": 633.82
       },
       {
         "label": "1x1 Mono (650B, L)",
@@ -1762,8 +1774,8 @@
         "gridCount": 1,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 20.64,
-        "maxEncodeFps": 48.45
+        "batchEncodeMs": 1.65,
+        "maxEncodeFps": 604.97
       },
       {
         "label": "2x1 Mono (650B, L)",
@@ -1772,8 +1784,8 @@
         "gridCount": 2,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 40.17,
-        "maxEncodeFps": 24.89
+        "batchEncodeMs": 3,
+        "maxEncodeFps": 332.8
       },
       {
         "label": "2x2 Mono (650B, L)",
@@ -1782,8 +1794,8 @@
         "gridCount": 4,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 71.93,
-        "maxEncodeFps": 13.9
+        "batchEncodeMs": 5.34,
+        "maxEncodeFps": 187.09
       },
       {
         "label": "2x1 RGB (650B, L)",
@@ -1792,8 +1804,8 @@
         "gridCount": 6,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 123.27,
-        "maxEncodeFps": 8.11
+        "batchEncodeMs": 8.47,
+        "maxEncodeFps": 118.07
       },
       {
         "label": "2x2 RGB (650B, L)",
@@ -1802,8 +1814,8 @@
         "gridCount": 12,
         "qrVersion": 18,
         "modules": 89,
-        "batchEncodeMs": 203.37,
-        "maxEncodeFps": 4.92
+        "batchEncodeMs": 16.92,
+        "maxEncodeFps": 59.11
       }
     ],
     "encodingCompare": {
@@ -1831,13 +1843,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 2101,
-        "symbols": 2104,
+        "symbols": 2103,
         "overhead": 1.001,
-        "refreshes": 2286,
+        "refreshes": 2253,
         "targetFps": 10,
         "effectiveFps": 10,
-        "wallSec": 228.6,
-        "goodputKBps": 4.48,
+        "wallSec": 225.3,
+        "goodputKBps": 4.55,
         "verified": true
       },
       {
@@ -1845,13 +1857,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1625,
-        "overhead": 1.005,
-        "refreshes": 1764,
+        "symbols": 1621,
+        "overhead": 1.002,
+        "refreshes": 1739,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 132.33,
-        "goodputKBps": 7.74,
+        "wallSec": 130.46,
+        "goodputKBps": 7.85,
         "verified": true
       },
       {
@@ -1859,13 +1871,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1625,
-        "overhead": 1.005,
-        "refreshes": 884,
+        "symbols": 1622,
+        "overhead": 1.003,
+        "refreshes": 874,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 66.32,
-        "goodputKBps": 15.44,
+        "wallSec": 65.57,
+        "goodputKBps": 15.62,
         "verified": true
       },
       {
@@ -1873,13 +1885,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1621,
-        "overhead": 1.002,
-        "refreshes": 450,
+        "symbols": 1633,
+        "overhead": 1.01,
+        "refreshes": 446,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 33.76,
-        "goodputKBps": 30.33,
+        "wallSec": 33.46,
+        "goodputKBps": 30.61,
         "verified": true
       },
       {
@@ -1887,13 +1899,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1635,
-        "overhead": 1.011,
-        "refreshes": 302,
+        "symbols": 1645,
+        "overhead": 1.017,
+        "refreshes": 301,
         "targetFps": 13.33,
-        "effectiveFps": 8.11,
-        "wallSec": 37.24,
-        "goodputKBps": 27.5,
+        "effectiveFps": 13.33,
+        "wallSec": 22.58,
+        "goodputKBps": 45.35,
         "verified": true
       },
       {
@@ -1901,13 +1913,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1642,
-        "overhead": 1.015,
+        "symbols": 1653,
+        "overhead": 1.022,
         "refreshes": 158,
         "targetFps": 13.33,
-        "effectiveFps": 4.92,
-        "wallSec": 32.11,
-        "goodputKBps": 31.89,
+        "effectiveFps": 13.33,
+        "wallSec": 11.85,
+        "goodputKBps": 86.39,
         "verified": true
       }
     ],
@@ -1919,11 +1931,11 @@
         "K": 405,
         "symbols": 405,
         "overhead": 1,
-        "refreshes": 224,
+        "refreshes": 221,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 16.8,
-        "goodputKBps": 15.23,
+        "wallSec": 16.58,
+        "goodputKBps": 15.44,
         "verified": true
       },
       {
@@ -1931,13 +1943,13 @@
         "sizeKB": 1024,
         "rounds": 11,
         "K": 1617,
-        "symbols": 1625,
-        "overhead": 1.005,
-        "refreshes": 884,
+        "symbols": 1622,
+        "overhead": 1.003,
+        "refreshes": 874,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 66.32,
-        "goodputKBps": 15.44,
+        "wallSec": 65.57,
+        "goodputKBps": 15.62,
         "verified": true
       },
       {
@@ -1945,13 +1957,13 @@
         "sizeKB": 3072,
         "rounds": 32,
         "K": 4864,
-        "symbols": 4892,
-        "overhead": 1.006,
-        "refreshes": 2675,
+        "symbols": 4875,
+        "overhead": 1.002,
+        "refreshes": 2631,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 200.68,
-        "goodputKBps": 15.31,
+        "wallSec": 197.37,
+        "goodputKBps": 15.56,
         "verified": true
       },
       {
@@ -1959,13 +1971,73 @@
         "sizeKB": 5120,
         "rounds": 20,
         "K": 8080,
-        "symbols": 8082,
+        "symbols": 8080,
         "overhead": 1,
-        "refreshes": 4390,
+        "refreshes": 4329,
         "targetFps": 13.33,
         "effectiveFps": 13.33,
-        "wallSec": 329.33,
-        "goodputKBps": 15.55,
+        "wallSec": 324.76,
+        "goodputKBps": 15.77,
+        "verified": true
+      }
+    ]
+  },
+  "exp7": {
+    "highRefreshModes": [
+      {
+        "label": "2x1 Mono (650B, L, 33ms)",
+        "sizeKB": 1024,
+        "rounds": 11,
+        "K": 1617,
+        "symbols": 1622,
+        "overhead": 1.003,
+        "refreshes": 874,
+        "targetFps": 30.3,
+        "effectiveFps": 30.3,
+        "wallSec": 28.84,
+        "goodputKBps": 35.5,
+        "verified": true
+      },
+      {
+        "label": "2x2 Mono (650B, L, 33ms)",
+        "sizeKB": 1024,
+        "rounds": 11,
+        "K": 1617,
+        "symbols": 1633,
+        "overhead": 1.01,
+        "refreshes": 446,
+        "targetFps": 30.3,
+        "effectiveFps": 30.3,
+        "wallSec": 14.72,
+        "goodputKBps": 69.57,
+        "verified": true
+      },
+      {
+        "label": "2x1 RGB (650B, L, 33ms)",
+        "sizeKB": 1024,
+        "rounds": 11,
+        "K": 1617,
+        "symbols": 1645,
+        "overhead": 1.017,
+        "refreshes": 301,
+        "targetFps": 30.3,
+        "effectiveFps": 30.3,
+        "wallSec": 9.93,
+        "goodputKBps": 103.08,
+        "verified": true
+      },
+      {
+        "label": "2x2 RGB (650B, L, 33ms)",
+        "sizeKB": 1024,
+        "rounds": 11,
+        "K": 1617,
+        "symbols": 1653,
+        "overhead": 1.022,
+        "refreshes": 158,
+        "targetFps": 30.3,
+        "effectiveFps": 30.3,
+        "wallSec": 5.21,
+        "goodputKBps": 196.37,
         "verified": true
       }
     ]
