@@ -199,7 +199,7 @@ createApp({
     let stream = null, track = null;
     let canvas = null, ctx = null;
     let detector = null;
-    let workers = [], workerIdx = 0, workerReady = false, workerSeq = 0;
+    let workers = [], workerStates = [], workerReady = false, workerSeq = 0;
     const pending = new Map();
     let rafId = 0, inFlight = 0, maxInFlight = 1, lastScanAt = 0;
     let scanCount = 0, scanMark = 0;
@@ -279,7 +279,9 @@ createApp({
         return;
       }
       if (workerReady) {
-        maxInFlight = 1;
+        // The pool can scan several captured frames in parallel; each worker
+        // still processes one scan at a time via its queue.
+        maxInFlight = Math.max(1, workers.length);
         engineLabel.value = 'zbar pool (' + workers.length + 'x QR-only)';
         return;
       }
@@ -326,8 +328,10 @@ createApp({
           if (d.type === 'ready') finish(true);
           else if (d.type === 'error') finish(false);
           else if (d.type === 'result') {
-            const cb = pending.get(d.id);
-            if (cb) { pending.delete(d.id); cb(d.items || []); }
+            const task = pending.get(d.id);
+            if (task) { pending.delete(d.id); task.resolve(d.items || []); }
+            const st = workerStates.find((s) => s.w === w);
+            if (st) { st.busy = false; st.task = null; flushWorker(st); }
           }
         };
         w.onerror = () => finish(false);
@@ -338,18 +342,40 @@ createApp({
     async function startWorkerPool(count) {
       const list = await Promise.all(Array.from({ length: count }, spawnOneWorker));
       workers = list.filter(Boolean);
+      workerStates = workers.map((w) => ({ w, busy: false, task: null, queue: [] }));
       workerReady = workers.length > 0;
       return workerReady;
     }
 
+    function flushWorker(st) {
+      if (st.busy || !st.queue.length) return;
+      const task = st.queue.shift();
+      st.busy = true;
+      st.task = task;
+      st.w.postMessage(
+        { type: 'scanGray', id: task.id, buffer: task.buf, width: task.width, height: task.height },
+        [task.buf]
+      );
+    }
+
     function workerScanGray(grayU8, width, height) {
       return new Promise((resolve) => {
+        // Pick the least-loaded worker; every worker runs one scan at a time so
+        // concurrent frames (or RGB channels) never interleave inside zbar.
+        let best = null, bestLoad = Infinity;
+        for (const st of workerStates) {
+          const load = st.queue.length + (st.busy ? 1 : 0);
+          if (load < bestLoad) { bestLoad = load; best = st; }
+        }
+        if (!best) { resolve([]); return; }
         const id = ++workerSeq;
-        pending.set(id, resolve);
-        const w = workers[workerIdx++ % workers.length];
-        const buf = grayU8.buffer;
-        w.postMessage({ type: 'scanGray', id, buffer: buf, width, height }, [buf]);
-        setTimeout(() => { if (pending.has(id)) { pending.delete(id); resolve([]); } }, 4000);
+        const task = { id, buf: grayU8.buffer, width, height, resolve };
+        pending.set(id, task);
+        best.queue.push(task);
+        flushWorker(best);
+        setTimeout(() => {
+          if (pending.has(id)) { pending.delete(id); resolve([]); }
+        }, 4000);
       });
     }
 
@@ -865,6 +891,7 @@ createApp({
       if (downloadUrl.value) URL.revokeObjectURL(downloadUrl.value);
       downloadUrl.value = URL.createObjectURL(blob);
       fileName.value = out.name || fileName.value;
+      fileSize.value = out.data.length;
       const a = document.createElement('a');
       a.href = downloadUrl.value;
       a.download = out.name || 'received.bin';
@@ -954,7 +981,8 @@ createApp({
         symbols: session.symbols,
         blockSize: blockSize.value,
         ecc: ecc.value,
-        fileComplete: !!(session.completed || (n > 0 && session.doneCount() === n)),
+        hasFile: !!session.fileMeta,
+        fileComplete: !!session.completed,
         timestamp: Date.now(),
       };
       try {

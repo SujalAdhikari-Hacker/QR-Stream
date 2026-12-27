@@ -36,7 +36,7 @@ async function benchMode(label, { size, blockSize, ecc, gridCount, refreshFps, l
         const r = rx.rounds.get(i);
         if (!r || !r.complete) { cur = i; break; }
       }
-      tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur) });
+      tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta });
     }
   }
   const cpuMs = performance.now() - t0;

@@ -151,7 +151,7 @@ async function transfer(payload, opts, lossPlan, withFeedback) {
         const r = rx.rounds.get(i);
         if (!r || !r.complete) { cur = i; break; }
       }
-      tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur) });
+      tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta });
     }
   }
   if (!done) return { done: false, frames };
@@ -230,6 +230,12 @@ function sameBytes(a, b) {
     const c = new Q.RateController({ start: 140 });
     c.update(0); c.update(NaN); c.update(-1); c.update(99);
     assert.strictEqual(c.interval, 140);
+  });
+
+  ok('rate controller default floor reaches 30 fps (33 ms)', () => {
+    const c = new Q.RateController({ start: 75 });
+    for (let i = 0; i < 30; i++) c.update(0.99);
+    assert.strictEqual(c.interval, 33);
   });
 
   ok('round selection skips confirmed rounds', () => {
@@ -379,7 +385,7 @@ function sameBytes(a, b) {
         }
         lagQueue.push({
           deliverAt: frames + 10,
-          fb: { doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur) },
+          fb: { doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta },
         });
       }
       while (lagQueue.length && lagQueue[0].deliverAt <= frames) {
@@ -412,7 +418,7 @@ function sameBytes(a, b) {
           const r = rx.rounds.get(i);
           if (!r || !r.complete) { cur = i; break; }
         }
-        tx.applyFeedback({ doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur) });
+        tx.applyFeedback({ doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta });
       }
     }
     const out = await rx.finalize();
@@ -420,6 +426,120 @@ function sameBytes(a, b) {
       assert.ok(done, 'big file failed to complete');
       assert.ok(tx.rounds.length >= 35, 'expected >= 35 rounds, got ' + tx.rounds.length);
       assert.strictEqual(sameBytes(out.data, payload), null);
+    });
+  }
+
+  // ── acknowledged file manifests stop consuming periodic airtime ────────
+  {
+    const mkTx = async () => {
+      const t = new Q.Transmission(rnd(4000, 81), { blockSize: 650, compress: false });
+      await t.init();
+      return t;
+    };
+    const countFileFrames = async (tx) => {
+      let files = 0;
+      for (let i = 0; i < 400; i++) {
+        const f = Q.decodeFrame(tx.nextFrame());
+        if (f && f.type === 'file') files++;
+      }
+      return files;
+    };
+    const t1 = await mkTx();
+    const filesOpen = await countFileFrames(t1);
+    const t2 = await mkTx();
+    t2.applyFeedback({ doneMask: 0, doneRounds: [], totalRounds: 1, roundIndex: 0, miss: [], hasFile: true });
+    const filesClosed = await countFileFrames(t2);
+    const t3 = await mkTx();
+    // Round progress alone (totalRounds from a round manifest) is not proof
+    // that the receiver has the file manifest.
+    t3.applyFeedback({ doneMask: 0, doneRounds: [], totalRounds: 1, roundIndex: 0, miss: [], hasFile: false });
+    const filesUnacked = await countFileFrames(t3);
+    ok('file manifest airtime drops after receiver acknowledgement', () => {
+      assert.ok(filesOpen >= 5, 'open-loop manifest cadence too low: ' + filesOpen);
+      assert.ok(filesClosed <= 1, 'closed-loop still sends file manifest too often: ' + filesClosed);
+      assert.ok(filesUnacked >= 5, 'unacknowledged manifest cadence too low: ' + filesUnacked);
+    });
+  }
+
+  // ── lost file manifest must never yield unverified/ciphertext output ────
+  {
+    const payload = rnd(12000, 5151);
+    const tx = new Q.Transmission(payload, { blockSize: 650, ecc: 'L', compress: false, password: 'audit-key' });
+    await tx.init();
+    const rx = new Q.ReceiverSession();
+    let firstFileDropped = false, frames = 0, done = false;
+    let prematureComplete = false;
+    while (!done && frames < 2000) {
+      let frame = tx.nextFrame();
+      frames++;
+      const decoded = Q.decodeFrame(frame);
+      if (!firstFileDropped && decoded && decoded.type === 'file') {
+        firstFileDropped = true; // drop the initial file manifest
+        continue;
+      }
+      const res = rx.ingest(frame);
+      if (res.status === 'complete') {
+        if (!rx.fileMeta) prematureComplete = true;
+        done = true;
+        break;
+      }
+      if (frames % 4 === 0) {
+        tx.applyFeedback({
+          doneMask: rx.roundsDone(), doneRounds: rx.doneRoundsList(),
+          totalRounds: rx.totalRounds, roundIndex: 0,
+          miss: rx.missing(0), hasFile: !!rx.fileMeta,
+        });
+      }
+    }
+    const out = done ? await rx.finalize('audit-key') : { error: 'not done' };
+    ok('lost file manifest is retried and never completes unverified', () => {
+      assert.ok(firstFileDropped, 'test did not encounter a file frame');
+      assert.ok(!prematureComplete, 'session completed without file manifest');
+      assert.ok(done, 'transfer stalled without file manifest');
+      assert.ok(rx.fileMeta, 'file manifest never recovered');
+      assert.strictEqual(sameBytes(out.data, payload), null);
+    });
+
+    // All rounds decoded before the file manifest arrives: finalize must refuse
+    // rather than return unverified (or encrypted) assembled bytes.
+    const tx2 = new Q.Transmission(payload, { blockSize: 650, ecc: 'L', compress: false, password: 'audit-key' });
+    await tx2.init();
+    const rx2 = new Q.ReceiverSession();
+    let allRoundsDone = false;
+    for (let i = 0; i < 500 && !allRoundsDone; i++) {
+      const frame = tx2.nextFrame();
+      const f = Q.decodeFrame(frame);
+      if (f && f.type === 'file') continue;
+      const res = rx2.ingest(frame);
+      if (res.status === 'complete') throw new Error('completed without manifest');
+      if (res.status === 'round-complete' && rx2._allDone()) { allRoundsDone = true; break; }
+    }
+    const empty = await rx2.finalize('audit-key');
+    ok('finalize rejects output without a file manifest', () => {
+      assert.ok(allRoundsDone, 'rounds did not finish without manifest frames');
+      assert.ok(!rx2.fileMeta, 'fileMeta unexpectedly present');
+      assert.ok(empty && empty.error, 'finalize should reject missing manifest');
+      assert.ok(!empty.data, 'finalize returned data without manifest');
+    });
+  }
+
+  // ── repair list covers every block for K > 200 ─────────────────────────
+  {
+    const payload = rnd(300 * 1024, 5150);
+    const tx = new Q.Transmission(payload, { blockSize: 200, ecc: 'L', compress: false });
+    await tx.init();
+    const rx = new Q.ReceiverSession();
+    rx.ingest(tx.fileFrame());
+    rx.ingest(tx.roundFrame(tx.rounds[0]));
+    const K = rx.rounds.get(0).K;
+    const miss = rx.missing(0);
+    tx.setWanted(0, miss);
+    ok('missing-block feedback and repair queue are not truncated at 200', () => {
+      assert.ok(K > 200, 'test round must have K > 200, got ' + K);
+      assert.strictEqual(miss.length, K, 'missing() returned ' + miss.length + '/' + K);
+      assert.strictEqual(miss[K - 1], K - 1, 'last block index missing from repair list');
+      assert.strictEqual(tx.wanted.length, K, 'setWanted() kept ' + tx.wanted.length + '/' + K);
+      assert.strictEqual(tx.wanted[K - 1], K - 1, 'last wanted block dropped');
     });
   }
 

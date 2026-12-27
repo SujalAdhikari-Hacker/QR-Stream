@@ -42,7 +42,7 @@ async function run(size, blockSize, eccOver, lossRate, useFeedback, trials) {
           const r = rx.rounds.get(i);
           if (!r || !r.complete) { cur = i; break; }
         }
-        tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur) });
+        tx.applyFeedback({ doneMask: rx.roundsDone(), roundIndex: cur, miss: rx.missing(cur), hasFile: !!rx.fileMeta });
       }
     }
     if (done) {

@@ -212,7 +212,8 @@ createApp({
       return { ...cells, channels: ch, count: cells.cells * ch };
     });
 
-    let tx = null, bytes = null, name = '', timer = null, fbTimer = null, pollBusy = false;
+    let tx = null, bytes = null, name = '', timer = null, fbTimer = null, fbWaitResolve = null, pollBusy = false;
+    let fbLoopOn = false, fbToken = 0, fbSince = 0;
     let playing_since = 0, fpsMark = 0, fpsCount = 0;
     let lastDone = 0, lastDoneCount = 0, ctl = null, adaptAt = 0, nextAt = 0;
     const verCache = { key: '', version: 0, modules: 0 };
@@ -330,7 +331,7 @@ createApp({
       const { cols, rows, cells, channels } = gridDims.value;
       const r = tx.current();
       const v = ensureVersion(r);
-      const qrs = [];
+      const mods = [];
       let n = 0;
       for (let i = 0; i < rawList.length; i++) {
         const text = QSC.base45Encode(rawList[i]);
@@ -338,7 +339,7 @@ createApp({
         qr.addData(text, 'Alphanumeric');
         qr.make();
         n = qr.getModuleCount();
-        qrs.push(qr);
+        mods.push(qr.getModules());
       }
       const quiet = 4, cellMods = n + 2 * quiet;
       const c = qrCanvas.value;
@@ -359,38 +360,48 @@ createApp({
       const targetBuf = useBackBuf ? imgBuf2 : imgBuf;
       const u32 = useBackBuf ? imgU32_2 : imgU32;
       u32.fill(0xFFFFFFFF);
+      // Expand each QR module row once, then memcpy it `scale` times. This
+      // cuts per-pixel JS fill calls by ~scale compared with module-by-module
+      // painting and keeps 30 fps rendering cheap even for 2x2 RGB.
+      const rowBuf = new Uint32Array(cellPx);
+      const quietPx = quiet * scale;
 
       for (let cellIdx = 0; cellIdx < cells; cellIdx++) {
         const gx = (cellIdx % cols) * cellPx;
         const gy = Math.floor(cellIdx / cols) * cellPx;
         if (channels === 3) {
-          const qrR = qrs[cellIdx * 3], qrG = qrs[cellIdx * 3 + 1], qrB = qrs[cellIdx * 3 + 2];
+          const mR = mods[cellIdx * 3], mG = mods[cellIdx * 3 + 1], mB = mods[cellIdx * 3 + 2];
           for (let row = 0; row < n; row++) {
-            const y0 = gy + (row + quiet) * scale;
+            rowBuf.fill(0xFFFFFFFF);
+            const rowOff = row * n;
             for (let col = 0; col < n; col++) {
-              const rBit = qrR.isDark(row, col) ? 0 : 0x000000FF;
-              const gBit = qrG.isDark(row, col) ? 0 : 0x0000FF00;
-              const bBit = qrB.isDark(row, col) ? 0 : 0x00FF0000;
-              const col32 = (0xFF000000 | rBit | gBit | bBit) >>> 0;
+              const idx = rowOff + col;
+              const col32 = (0xFF000000 |
+                (mR[idx] ? 0 : 0x000000FF) |
+                (mG[idx] ? 0 : 0x0000FF00) |
+                (mB[idx] ? 0 : 0x00FF0000)) >>> 0;
               if (col32 === 0xFFFFFFFF) continue;
-              const x0 = gx + (col + quiet) * scale;
-              for (let dy = 0; dy < scale; dy++) {
-                const base = (y0 + dy) * w + x0;
-                u32.fill(col32, base, base + scale);
-              }
+              const x0 = quietPx + col * scale;
+              rowBuf.fill(col32, x0, x0 + scale);
+            }
+            const y0 = gy + (row + quiet) * scale;
+            for (let dy = 0; dy < scale; dy++) {
+              u32.set(rowBuf, (y0 + dy) * w + gx);
             }
           }
         } else {
-          const qr = qrs[cellIdx];
+          const mod = mods[cellIdx];
           for (let row = 0; row < n; row++) {
-            const y0 = gy + (row + quiet) * scale;
+            rowBuf.fill(0xFFFFFFFF);
+            const rowOff = row * n;
             for (let col = 0; col < n; col++) {
-              if (!qr.isDark(row, col)) continue;
-              const x0 = gx + (col + quiet) * scale;
-              for (let dy = 0; dy < scale; dy++) {
-                const base = (y0 + dy) * w + x0;
-                u32.fill(0xFF000000, base, base + scale);
-              }
+              if (!mod[rowOff + col]) continue;
+              const x0 = quietPx + col * scale;
+              rowBuf.fill(0xFF000000, x0, x0 + scale);
+            }
+            const y0 = gy + (row + quiet) * scale;
+            for (let dy = 0; dy < scale; dy++) {
+              u32.set(rowBuf, (y0 + dy) * w + gx);
             }
           }
         }
@@ -463,7 +474,7 @@ createApp({
         playing_since = performance.now();
         fpsMark = performance.now(); fpsCount = 0;
         nextAt = performance.now();
-        ctl = new QSC.RateController({ start: intervalMs.value, min: 40, max: 180 });
+        ctl = new QSC.RateController({ start: intervalMs.value, min: 33, max: 180 });
         pump();
         if (!airGapOnly.value) startFeedback();
         else fbStatus.value = 'off (air-gap)';
@@ -485,21 +496,62 @@ createApp({
     }
 
     // ── feedback ─────────────────────────────────────────────────────────
-    function startFeedback() { stopFeedback(); fbTimer = setInterval(poll, 65); poll(); }
-    function stopFeedback() { if (fbTimer) { clearInterval(fbTimer); fbTimer = null; } }
+    function startFeedback() {
+      stopFeedback();
+      fbLoopOn = true;
+      fbSince = 0;
+      pollLoop(++fbToken);
+    }
+    function stopFeedback() {
+      fbLoopOn = false;
+      fbToken++;
+      if (fbTimer) { clearTimeout(fbTimer); fbTimer = null; }
+      if (fbWaitResolve) { const r = fbWaitResolve; fbWaitResolve = null; r(); }
+    }
+    function waitFb(ms, token) {
+      return new Promise((resolve) => {
+        fbWaitResolve = () => { fbWaitResolve = null; resolve(token); };
+        fbTimer = setTimeout(() => {
+          fbTimer = null;
+          if (fbWaitResolve) { const r = fbWaitResolve; fbWaitResolve = null; r(); }
+        }, ms);
+      });
+    }
+    async function pollLoop(token) {
+      const alive = () => fbLoopOn && token === fbToken && tx && playing.value && !airGapOnly.value;
+      while (alive()) {
+        const t0 = performance.now();
+        const worked = await poll();
+        if (!alive()) break;
+        const elapsed = performance.now() - t0;
+        if (!worked) { await waitFb(25, token); continue; }
+        // New server long-polls (returns rev). Pace only fast legacy/error replies.
+        if (elapsed < 25 && !pollSawRev) await waitFb(fbStatus.value === 'error' ? 300 : 45, token);
+      }
+    }
 
+    let pollSawRev = false;
     async function poll() {
       // Overlapping polls on a slow phone can land out of order and rewind a round.
-      if (!tx || pollBusy) return;
+      if (!tx || pollBusy) return false;
       pollBusy = true;
+      pollSawRev = false;
+      const myTx = tx;
       try {
-        const sid = tx.streamId.toString(16).toUpperCase().padStart(8, '0');
-        const res = await fetch('/feedback?session=' + encodeURIComponent(sid), { cache: 'no-store' });
-        if (!res.ok) { fbStatus.value = 'error'; return; }
+        const sid = myTx.streamId.toString(16).toUpperCase().padStart(8, '0');
+        const res = await fetch('/feedback?session=' + encodeURIComponent(sid) +
+          '&since=' + fbSince + '&wait=1000', { cache: 'no-store' });
+        if (tx !== myTx) return true;
+        if (!res.ok) { fbStatus.value = 'error'; return true; }
         const fb = await res.json();
-        if (!fb || !fb.session) { fbStatus.value = 'waiting'; return; }
+        if (tx !== myTx) return true;
+        if (fb && typeof fb.rev === 'number') {
+          pollSawRev = true;
+          if (fb.rev > fbSince) fbSince = fb.rev;
+        }
+        if (!fb || !fb.session) { fbStatus.value = 'waiting'; return true; }
         fbAge.value = Math.max(0, +((Date.now() / 1000 - fb.ts)).toFixed(1));
-        if (fbAge.value > 3) { fbStatus.value = 'stale'; return; }
+        if (fbAge.value > 3) { fbStatus.value = 'stale'; return true; }
         fbStatus.value = 'live';
 
         fbDecodeRate.value = Number(fb.decodeRate) || 0;
@@ -520,6 +572,7 @@ createApp({
           totalRounds: Number(fb.totalRounds) || 0,
           roundIndex: Number(fb.roundIndex),
           miss: fb.miss,
+          hasFile: fb.hasFile === true,
         });
         if (act === 'done') finish();
         else if (act) {
@@ -534,8 +587,10 @@ createApp({
           lastDoneCount = fbDoneCount.value;
           syncRound();
         }
+        return true;
       } catch (e) {
         fbStatus.value = 'error';
+        return true;
       } finally {
         pollBusy = false;
       }

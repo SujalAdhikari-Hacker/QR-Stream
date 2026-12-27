@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>QR decode validation</title></head>
+<body>
+<pre id="out">RUNNING</pre>
+<script src="../codec.js"></script>
+<script src="../vendor/qrcode.js"></script>
+<script src="../vendor/zbar-index.js"></script>
+<script>
+(async () => {
+  const results = [];
+  let failed = 0;
+  const check = (name, cond, detail) => {
+    results.push({ name, ok: !!cond, detail: detail || '' });
+    if (!cond) failed++;
+  };
+  try {
+    zbarWasm.setModuleArgs({ locateFile: (p) => new URL('../vendor/' + p, location.href).href });
+    const scanner = await zbarWasm.ZBarScanner.create();
+    const ST = zbarWasm.ZBarSymbolType, CT = zbarWasm.ZBarConfigType;
+    scanner.setConfig(ST.ZBAR_NONE, CT.ZBAR_CFG_ENABLE, 0);
+    scanner.setConfig(ST.ZBAR_QRCODE, CT.ZBAR_CFG_ENABLE, 1);
+    scanner.setConfig(ST.ZBAR_QRCODE, CT.ZBAR_CFG_BINARY, 1);
+
+    function seeded(seed, len) {
+      let s = seed >>> 0;
+      const out = new Uint8Array(len);
+      for (let i = 0; i < len; i++) { s = (s * 1664525 + 1013904223) >>> 0; out[i] = s >>> 24; }
+      return out;
+    }
+
+    async function decodeQr(text, mode, ecc, autoVersion, version, scale) {
+      const qr = qrcode(autoVersion ? 0 : version, ecc);
+      qr.addData(text, mode);
+      qr.make();
+      const n = qr.getModuleCount();
+      const quiet = 4, cell = scale || 4;
+      const side = (n + quiet * 2) * cell;
+      const canvas = document.createElement('canvas');
+      canvas.width = side; canvas.height = side;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, side, side);
+      const mods = qr.getModules ? qr.getModules() : null;
+      ctx.fillStyle = '#000';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const dark = mods ? mods[r * n + c] : qr.isDark(r, c);
+          if (dark) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+        }
+      }
+      const img = ctx.getImageData(0, 0, side, side);
+      const syms = await zbarWasm.scanImageData(img, scanner);
+      const decoded = syms.map((s) => { try { return s.decode(); } catch (e) { return ''; } });
+      return { n, versionUsed: (n - 17) / 4, matched: decoded.includes(text), decodedCount: decoded.length };
+    }
+
+    // 1. Realistic 650 B wire frame -> base45 -> Alphanumeric QR (default sender path)
+    const frame650 = QSC.encodeBlock(0x12345678, 0, 152, 0, seeded(99, 650));
+    const text650 = QSC.base45Encode(frame650);
+    let r = await decodeQr(text650, 'Alphanumeric', 'L', false, (function () {
+      const p = qrcode(0, 'L'); p.addData(text650, 'Alphanumeric'); p.make(); return (p.getModuleCount() - 17) / 4;
+    })(), 4);
+    check('zbar decodes 650B base45 Alphanumeric ECC-L frame', r.matched, JSON.stringify(r));
+
+    // 2. Multiple lengths/ECC/auto-version, including v40-sized payload and tiny payload
+    const cases = [
+      ['byte-L-17', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/', 'Alphanumeric', 'L', 0],
+      ['byte-M-300', QSC.base45Encode(seeded(11, 300)), 'Alphanumeric', 'M', 0],
+      ['byte-Q-650', QSC.base45Encode(seeded(12, 650)), 'Alphanumeric', 'Q', 0],
+      ['byte-H-120', QSC.base45Encode(seeded(13, 120)), 'Alphanumeric', 'H', 0],
+      ['byte-L-1200', QSC.base45Encode(seeded(14, 1200)), 'Alphanumeric', 'L', 0],
+      ['byte-L-2200', QSC.base45Encode(seeded(15, 2200)), 'Alphanumeric', 'L', 0],
+      ['numeric', '0123456789012345678901234567890123456789', 'Numeric', 'M', 0],
+      ['byte-mode', 'hello QR-Stream 12345', 'Byte', 'L', 0],
+      ['multi-segment', 'ABC123-HELLO-WORLD', 'Alphanumeric', 'H', 0],
+    ];
+    for (const [name, text, mode, ecc, autoV] of cases) {
+      const rr = await decodeQr(text, mode, ecc, autoV === 0, 0, text.length > 1500 ? 2 : 4);
+      check('zbar decodes ' + name + ' (v' + rr.versionUsed + ')', rr.matched, JSON.stringify(rr));
+    }
+
+    // 3. Multi-QR 2x1 canvas (two side-by-side codes, like sender.html)
+    {
+      const t1 = QSC.base45Encode(QSC.encodeBlock(0x12345678, 0, 152, 0, seeded(31, 650)));
+      const t2 = QSC.base45Encode(QSC.encodeBlock(0x12345678, 0, 152, 1, seeded(32, 650)));
+      const q1 = qrcode(0, 'L'); q1.addData(t1, 'Alphanumeric'); q1.make();
+      const q2 = qrcode(0, 'L'); q2.addData(t2, 'Alphanumeric'); q2.make();
+      const n = q1.getModuleCount(), quiet = 4, cell = 4, cellPx = (n + quiet * 2) * cell;
+      const cv = document.createElement('canvas');
+      cv.width = cellPx * 2; cv.height = cellPx;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#000';
+      const draw = (qr, gx) => {
+        const mods = qr.getModules();
+        for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+          if (mods[row * n + col]) ctx.fillRect(gx + (col + quiet) * cell, (row + quiet) * cell, cell, cell);
+        }
+      };
+      draw(q1, 0); draw(q2, cellPx);
+      const syms = await zbarWasm.scanImageData(ctx.getImageData(0, 0, cv.width, cv.height), scanner);
+      const texts = syms.map((s) => s.decode());
+      check('zbar decodes both QRs in a 2x1 grid frame',
+        texts.includes(t1) && texts.includes(t2), JSON.stringify({ count: texts.length }));
+    }
+
+    // 4. RGB channel extraction sanity (thresholded channels from same module grid)
+    {
+      const text = QSC.base45Encode(QSC.encodeBlock(0xCAFEBABE, 1, 152, 0, seeded(41, 650)));
+      const qr = qrcode(0, 'L'); qr.addData(text, 'Alphanumeric'); qr.make();
+      const n = qr.getModuleCount(), quiet = 4, cell = 4, side = (n + quiet * 2) * cell;
+      const cv = document.createElement('canvas'); cv.width = side; cv.height = side;
+      const ctx = cv.getContext('2d'); const img = ctx.createImageData(side, side);
+      const mods = qr.getModules();
+      // Channel separation used by receiver.html: ch = max(0, c - (other1+other2)/4)
+      for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+        const c = Math.floor(x / cell) - quiet, r = Math.floor(y / cell) - quiet;
+        const dark = r >= 0 && r < n && c >= 0 && c < n && mods[r * n + c];
+        const i = (y * side + x) * 4;
+        // red channel carries black/white QR: dark => R=255 (high red), light => R=255 too; use pure red/white
+        img.data[i] = 255; img.data[i + 1] = dark ? 0 : 255; img.data[i + 2] = dark ? 0 : 255; img.data[i + 3] = 255;
+      }
+      // Receiver treats high channel value as "dark" QR module (black in channel = white paper?)
+      // Extract red-minus-others: dark QR module has R=255,G=B=0 => red=255; light has all 255 => red=0.
+      const gray = new Uint8Array(side * side);
+      for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+        const i = (y * side + x) * 4;
+        const R = img.data[i], G = img.data[i + 1], B = img.data[i + 2];
+        const rv = R - ((G + B) >> 2);
+        // Inverting makes QR dark modules black for zbar (red channel dark = 0)
+        gray[y * side + x] = 255 - (rv < 0 ? 0 : rv);
+      }
+      const syms = await zbarWasm.scanGrayBuffer(gray.buffer, side, side, scanner);
+      const ok = syms.some((s) => { try { return s.decode() === text; } catch (e) { return false; } });
+      check('zbar decodes a channel-extracted RGB QR via scanGrayBuffer', ok, 'symbols=' + syms.length);
+    }
+  } catch (e) {
+    check('harness completed without exception', false, String(e && e.stack || e));
+  }
+  document.getElementById('out').textContent = 'RESULT ' + JSON.stringify({ failed, total: results.length, results });
+})();
+</script>
+</body>
+</html>

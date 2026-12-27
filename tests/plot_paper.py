@@ -187,4 +187,34 @@ fig.tight_layout()
 fig.savefig(os.path.join(FIG_DIR, 'fig5_throughput_multiplexing.png'))
 plt.close(fig)
 
-print('Generated 5 figures in', FIG_DIR)
+# ── Fig 6: High-Refresh 30 fps Modes (33 ms adaptive floor) ─────────────
+exp7 = data['exp7']['highRefreshModes']
+by_label = {m['label']: m for m in modes}
+pairs = [
+    ('2x1 Mono\n(650B, L)', '2x1 Mono (650B, L, 75ms)', '2x1 Mono (650B, L, 33ms)', '#0ea5e9'),
+    ('2x2 Mono\n(650B, L)', '2x2 Mono (650B, L, 75ms)', '2x2 Mono (650B, L, 33ms)', '#0284c7'),
+    ('2x1 RGB\n(650B, L)', '2x1 RGB (650B, L, 75ms)', '2x1 RGB (650B, L, 33ms)', '#10b981'),
+    ('2x2 RGB\n(650B, L)', '2x2 RGB (650B, L, 75ms)', '2x2 RGB (650B, L, 33ms)', '#059669'),
+]
+fig, ax = plt.subplots(figsize=(8.6, 4.5))
+x = range(len(pairs))
+w = 0.36
+v75 = [by_label[p[1]]['goodputKBps'] for p in pairs]
+v33 = [next(m['goodputKBps'] for m in exp7 if m['label'] == p[2]) for p in pairs]
+b1 = ax.bar([i - w / 2 for i in x], v75, w, color='#94a3b8', label='75 ms default (13.3 fps)')
+b2 = ax.bar([i + w / 2 for i in x], v33, w, color=[p[3] for p in pairs], label='33 ms adaptive floor (30.3 fps)')
+ax.axhline(31.89, color='#ef4444', linestyle='--', linewidth=1.5, label='Pre-optimization 2x2 RGB baseline (31.9 KB/s, committed results)')
+ax.set_xticks(list(x))
+ax.set_xticklabels([p[0] for p in pairs], fontsize=9)
+ax.set_ylabel('Simulated Protocol Goodput (KB/s)')
+ax.set_title('Simulated 1 MB Protocol Goodput at 30 fps (5% Per-QR Loss · Excludes Camera Optics)')
+ax.set_ylim(0, max(v33) * 1.22)
+for bars, vals in ((b1, v75), (b2, v33)):
+    for b, v in zip(bars, vals):
+        ax.text(b.get_x() + b.get_width() / 2, v + max(v33) * 0.018, f'{v:.1f}', ha='center', va='bottom', fontsize=8.0)
+ax.legend(loc='upper left', fontsize=8.2)
+fig.tight_layout()
+fig.savefig(os.path.join(FIG_DIR, 'fig6_high_refresh_30fps.png'))
+plt.close(fig)
+
+print('Generated 6 figures in', FIG_DIR)
